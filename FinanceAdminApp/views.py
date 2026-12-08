@@ -1,7 +1,7 @@
-from bokeh.plotting import figure
 from bokeh.embed import components
+from bokeh.plotting import figure
 
-from datetime import date
+from datetime import date, timedelta
 from decimal import Decimal
 
 from django.contrib.auth.decorators import login_required
@@ -33,7 +33,18 @@ from .models import (
     Transaction,
 )
 
+# LOGIC
+def month_range(first_date, last_date):
+    """Yield (year, month) for every calendar month from first to last, inclusive."""
+    year, month = first_date.year, first_date.month
+    while (year, month) <= (last_date.year, last_date.month):
+        yield (year, month)
+        month += 1
+        if month > 12:
+            month = 1
+            year += 1
 
+# VIEWS
 def signup(request):
     if request.method == 'POST':
         form_profile = ProfileForm(request.POST)
@@ -55,14 +66,34 @@ def signup(request):
     return render(request, 'signup.html', {'form_profile': form_profile, 'form_user': form_user})
 
 def home(request):
-    x = [1, 2, 3, 4, 5]
-    y = [6, 7, 2, 4, 5]
-    total_by_day = Transaction.objects.values('date').annotate(day_total=Sum('amount')).order_by('date')
-    # print(total_by_day)
-    # dates = [date for day]
-    plot = figure(width=400, height=400)
+    # For x axis, get a list of months between the first entry and today
+    first_date = (
+        Transaction.objects.filter(
+            user=request.user,
+            date__isnull=False
+        ).first().date
+    )
+
+    if first_date:
+        x = [date(year, month, 1) for year, month in month_range(first_date, date.today())]
+    else:
+        x = []
+
+    # x = [1, 2, 3, 4, 5]
+
+    y = []
+    total = 1
+    for month in x:
+        total += 1
+        y.append(total)
+
+    # For y axis, get a list of totals between the first entry and today
+    # y = [6, 7, 2, 4, 5]
+    plot = figure(width=400, height=400, x_axis_type="datetime")
     plot.line(x, y, color="navy", alpha=0.5)
     script, div = components(plot)
+    print(x)
+    print(y)
     return render(request, 'index.html', {'script': script, 'div': div})
 
 def accounts(request):
