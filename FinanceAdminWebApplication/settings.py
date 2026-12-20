@@ -76,8 +76,12 @@ WSGI_APPLICATION = 'FinanceAdminWebApplication.wsgi.application'
 
 DATABASES = {
     'default': {
-        'ENGINE': 'django.db.backends.sqlite3',
-        'NAME': BASE_DIR / 'db.sqlite3',
+        'ENGINE': 'django.db.backends.postgresql_psycopg2',
+        'NAME': 'financesadmin',
+        'USER': 'mph1',
+        'PASSWORD': 'o5BR!MqO4D2Aj3Eb',
+        'HOST': 'localhost',
+        'PORT': '5432',
     }
 }
 
